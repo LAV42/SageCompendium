@@ -267,7 +267,7 @@ class N2SymSuperfunctionsAlgebra(UniqueRepresentation, Parent):
 
     @cached_method
     def morph_m_to_p(self, spart: N2Superpartition):
-        return self._P.linear_from_dict(n2_m_to_p(spart))
+        return self._P.linear_from_dict(n2_m_to_p({spart: 1}))
 
     @cached_method
     def morph_e_to_m(self, spart: N2Superpartition):
