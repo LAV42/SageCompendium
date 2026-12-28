@@ -6,8 +6,13 @@ from collections import Counter
 from math import factorial as py_factorial
 from typing import Any, Sequence
 
-from sage.arith.misc import gcd, lcm
-from sage.categories.all import Algebras
+from sage.arith.misc import gcd
+
+try:
+    from sage.arith.functions import lcm
+except ImportError:  # pragma: no cover - SageMath 8/9 fallback
+    from sage.arith.misc import lcm
+from sage.categories.algebras import Algebras
 from sage.categories.realizations import Category_realization_of_parent
 from sage.combinat.free_module import CombinatorialFreeModule
 from sage.functions.other import factorial

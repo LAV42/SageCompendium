@@ -10,7 +10,7 @@ Composes :class:`SymSuperfunctionsAlgebra` cleanly from modular realizations in:
 
 from __future__ import annotations
 
-from sage.categories.all import Algebras
+from sage.categories.algebras import Algebras
 from sage.combinat.sf.sf import SymmetricFunctions
 from sage.rings.rational_field import QQ
 from sage.structure.parent import Parent
