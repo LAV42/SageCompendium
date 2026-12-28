@@ -1,0 +1,76 @@
+cff-version: 1.2.0
+title: "SageCompendium: Unified N=1 and N=2 Symmetric Superpolynomials Library"
+message: "If you use SageCompendium in academic work, please cite the companion compendium paper and this software release."
+type: software
+version: "3.0.0"
+date-released: "2026-12-28"
+license: MIT
+repository-code: "https://github.com/LAV42/SageCompendium"
+authors:
+  - family-names: "Alarie-Vézina"
+    given-names: "Ludovic"
+    affiliation: "Université Laval"
+  - family-names: "Blondeau-Fournier"
+    given-names: "Olivier"
+  - family-names: "Desrosiers"
+    given-names: "Patrick"
+    affiliation: "Université Laval"
+  - family-names: "Lapointe"
+    given-names: "Luc"
+    affiliation: "Universidad de Talca"
+  - family-names: "Mathieu"
+    given-names: "Pierre"
+    affiliation: "Université Laval"
+keywords:
+  - symmetric-superpolynomials
+  - superpartitions
+  - jack-polynomials
+  - macdonald-polynomials
+  - superspace
+  - sagemath
+  - calogero-sutherland
+preferred-citation:
+  type: article
+  title: "Symmetric functions in superspace: a compendium of results and open problems (including a SageMath worksheet)"
+  authors:
+    - family-names: "Alarie-Vézina"
+      given-names: "Ludovic"
+    - family-names: "Blondeau-Fournier"
+      given-names: "Olivier"
+    - family-names: "Desrosiers"
+      given-names: "Patrick"
+    - family-names: "Lapointe"
+      given-names: "Luc"
+    - family-names: "Mathieu"
+      given-names: "Pierre"
+  year: 2019
+  identifiers:
+    - type: other
+      value: "arXiv:1903.07777"
+references:
+  - type: article
+    title: "N >= 2 symmetric superpolynomials"
+    authors:
+      - family-names: "Alarie-Vézina"
+        given-names: "Ludovic"
+      - family-names: "Lapointe"
+        given-names: "Luc"
+      - family-names: "Mathieu"
+        given-names: "Pierre"
+    year: 2015
+    identifiers:
+      - type: other
+        value: "arXiv:1511.05002"
+  - type: article
+    title: "N=2 symmetric superpolynomials and the supersymmetric Calogero-Moser-Sutherland model"
+    authors:
+      - family-names: "Alarie-Vézina"
+        given-names: "Ludovic"
+      - family-names: "Desrosiers"
+        given-names: "Patrick"
+      - family-names: "Mathieu"
+        given-names: "Pierre"
+    year: 2018
+    identifiers:
+      - type: other
+        value: "arXiv:1801.02421"

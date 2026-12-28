@@ -43,13 +43,13 @@ Unified reference mapping mathematical symbols across the foundational papers (`
 
 ## 2. $\mathcal{N}=2$ Symmetric Superfunctions (`arXiv:1511.05002`, `arXiv:1801.02421`)
 
-| Concept | Paper Notation | Maple (`N2-Superpolynomials`) |
-| --- | --- | --- |
-| Variables | $z_1,\dots,z_N;\ \phi_1,\dots,\phi_N;\ \theta_1,\dots,\theta_N$ | `z1..zN`, `phi1..phiN`, `theta1..thetaN` |
-| $\mathcal{N}=2$ superpartition | $\Lambda = (\Lambda^{\phi\theta}; \Lambda^\phi; \Lambda^\theta; \Lambda^s)$ | `[pts, phis, thetas, zeds]` |
-| Refined sector | $(n \mid \bar{m}, \underline{m}, \bar{\underline{m}})$ | `[n, mbar, mubar, mbarbar]` |
-| Star quatuor | $(\Lambda^{(0)}, \Lambda^{(1)}, \Lambda^{(2)}, \Lambda^{(3)})$ | `star_quatuor(spart, mode)` |
-| Dominance ordering | permutation `mode` $\in S_3$ of $(\phi\theta, \phi, \theta)$ | `mode := [1, 2, 3]` (default) |
-| Power-sum norm | $z_\Lambda = \zeta(\Lambda^{\phi\theta}) z_{\Lambda^s}$ | `zlambda(spart)` |
-| $\mathcal{N}=2$ Jack polynomial | $P^{(\alpha)}_\Lambda$ | `sJack_sector(...)` |
-| $\mathcal{N}=2$ sCMS Hamiltonian | $\mathcal{H}_{\text{sCMS}}$ ($\beta = 1/\alpha$) | `Hpoly(poly)` |
+| Concept | Paper Notation | Pure Python (`sage_compendium.n2`) | SageMath (`N2SymSuperfunctionsAlgebra`) |
+| --- | --- | --- | --- |
+| Variables | $z_1,\dots,z_N;\ \phi_1,\dots,\phi_N;\ \theta_1,\dots,\theta_N$ | `N2SuperspacePoly` (interleaved bits $2k \leftrightarrow \phi_k, 2k+1 \leftrightarrow \theta_k$) | — |
+| $\mathcal{N}=2$ superpartition | $\Lambda = (\Lambda^{\phi\theta}; \Lambda^\phi; \Lambda^\theta; \Lambda^s)$ | `N2Superpartition(phitheta, phi, theta, bosonic)` | `N2Superpartition(...)` |
+| Refined sector | $(n \mid \bar{m}, \underline{m}, \bar{\underline{m}})$ | `spart.sector` $\to (n, \bar{m}, \underline{m}, \bar{\underline{m}})$ | `Sym2.sector_superpartitions(...)` |
+| Star quatuor | $(\Lambda^{(0)}, \Lambda^{(1)}, \Lambda^{(2)}, \Lambda^{(3)})$ | `spart.star_quatuor(mode)` | `spart.star_quatuor(mode)` |
+| Dominance ordering | permutation `mode` $\in S_3$ of $(\phi\theta, \phi, \theta)$ | `mode=(1, 2, 3)` (default) | `N2SymSuperfunctionsAlgebra(BR, mode=(1, 2, 3))` |
+| Classical bases | $m_\Lambda, p_\Lambda, e_\Lambda, h_\Lambda$ | `n2_monomial_product`, `n2_p_to_m_on_basis`, `n2_e_to_m`, `n2_h_to_m` | `Sym2.Monomial()`, `Powersum()`, `Elementary()`, `Homogeneous()` |
+| $\mathcal{N}=2$ Jack polynomial | $P^{(\alpha)}_\Lambda$ | `flint_n2_jack_sector(...)`, `n2_jack_sector(...)` | `Sym2.Jack()` |
+| $\mathcal{N}=2$ sCMS & charges | $\mathcal{H}_{\text{sCMS}}, \bar{\underline{I}}_n, \bar{I}_n, \underline{I}_n$ | `n2_scms_hamiltonian`, `n2_Ibarbar_n`, `n2_Ibar_n`, `n2_Iubar_n` | — |

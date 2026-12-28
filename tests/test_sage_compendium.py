@@ -36,6 +36,7 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from sage_compendium import (  # noqa: E402
+    HAS_CORE,
     HAS_SUPERPOLY,
     SuperCache,
     Superspace,
@@ -44,34 +45,23 @@ from sage_compendium import (  # noqa: E402
     pieri,
     superspace,
 )
-
-requires_superpoly = pytest.mark.skipif(
-    not HAS_SUPERPOLY, reason="optional superpoly backend not installed"
+from sage_compendium.core import _native_bridge as native_bridge  # noqa: E402
+from sage_compendium.n1 import (  # noqa: E402
+    ALPHA,
+    P_alpha,
+    Q,
+    T,
+    e,
+    h,
+    m,
+    p,
+    s,
+    s_star,
+    sbar,
+    sbar_star,
+    superpartitions,
 )
-
-if HAS_SUPERPOLY:
-    from superpoly import _native_bridge as native_bridge  # noqa: E402
-    from superpoly.n1 import (  # noqa: E402
-        ALPHA,
-        P_alpha,
-        Q,
-        T,
-        e,
-        h,
-        m,
-        p,
-        s,
-        s_star,
-        sbar,
-        sbar_star,
-        superpartitions,
-    )
-    from superpoly.n1 import Superpartition as SpSpart  # noqa: E402
-else:
-    ALPHA = sp.Symbol("alpha")
-    Q = sp.Symbol("q")
-    T = sp.Symbol("t")
-
+from sage_compendium.n1 import Superpartition as SpSpart  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # 1. Compilation & AST Hygiene Tests
@@ -132,7 +122,6 @@ def test_ast_hygiene_no_py2_no_globals_pollution_no_sr_roundtrips():
 # ---------------------------------------------------------------------------
 
 
-@requires_superpoly
 def test_pieri_compendium_examples_rmi_and_rmii():
     """Exact verification of Compendium eq. (3430) [RMI] and eq. (3467) [RMII]."""
     lam = SpSpart([2], [4, 1])
@@ -168,7 +157,6 @@ def test_pieri_compendium_examples_rmi_and_rmii():
     assert rmii == expected_rmii
 
 
-@requires_superpoly
 def test_pieri_rmi_rule_ii_and_simultaneous_circle_stepdown_regressions():
     """Regressions for the two subtle bugs caught in origin/pieri's is_RMI."""
     # Bug 1 (Rule I(ii)): s_(0;1) * h_2 MUST exclude (1;2) because row 1 of Lambda has length 1 < 2
@@ -190,7 +178,6 @@ def test_pieri_rmi_rule_ii_and_simultaneous_circle_stepdown_regressions():
     assert res3[SpSpart([2, 1, 0], [2])] == 1
 
 
-@requires_superpoly
 @pytest.mark.slow
 def test_pieri_all_four_predicates_match_superpoly_and_native():
     """Verify RMI, CMI, RMII, CMII and all 4 Pieri transitions against superpoly."""
@@ -226,7 +213,6 @@ def test_pieri_all_four_predicates_match_superpoly_and_native():
                     assert got_cmii == (s_star(lam) * rhs_ss).terms
 
 
-@requires_superpoly
 @pytest.mark.slow
 def test_pieri_all_four_sector_transitions_no_triangularity_bug():
     """Verify p<->s, h<->s*, e<->sbar, p<->sbar* including exact (-1)^m and (-1)^{m+r} signs."""
@@ -251,7 +237,6 @@ def test_pieri_all_four_sector_transitions_no_triangularity_bug():
 # ---------------------------------------------------------------------------
 
 
-@requires_superpoly
 def test_monomial_product_bosonic_summand_pair_regression():
     """Regression test: m[[],[3,2]] * m[[],[2,1]] at m[[],[4,4]] must equal 2, not 1."""
     b = backend.get_backend()
@@ -282,14 +267,17 @@ def test_sympy_ring_coercion_without_sr():
     assert sp.simplify(backend.sage_expr_to_sympy(coerced) - expr) == 0
 
 
-@requires_superpoly
 def test_backend_capabilities_toggle_and_ring_coercion():
+    assert HAS_CORE is True and HAS_SUPERPOLY is True
+    assert backend.core_available() is True
     assert backend.superpoly_available() is True
     b = backend.get_backend()
     caps = b.capabilities()
+    assert caps["core"] is True
     assert caps["superpoly"] is True
     assert caps["flint_engine"] is True
     assert caps["pieri"] is True
+    assert caps["n2"] is True
 
     # Toggle off and back on cleanly
     assert backend.use_superpoly_backend(False) is False
@@ -382,12 +370,11 @@ def test_portable_json_cache_roundtrip_and_legacy_fallback(tmp_path: Path):
 # ---------------------------------------------------------------------------
 
 
-@requires_superpoly
 def test_superspace_superpoly_backend_no_globals_pollution():
     before_globals = set(globals().keys())
-    ss = superspace(4, backend="superpoly")
+    ss = superspace(4, backend="core")
     assert isinstance(ss, Superspace)
-    assert ss.backend == "superpoly"
+    assert ss.backend == "core"
     assert set(globals().keys()) == before_globals  # zero globals() pollution!
 
     # Attribute access and explicit variable injection into a local dict
@@ -602,6 +589,13 @@ def test_mock_sage_superpartition_algebra_and_legacy_shims(monkeypatch: pytest.M
     assert shim_ss.Superspace is Superspace
 
 
+    # 6. Verify modular Sage N=2 wrapper imports cleanly in mock-Sage mode
+    monkeypatch.delitem(sys.modules, "sage_compendium.sage.n2_algebra", raising=False)
+    n2_alg_mod = importlib.import_module("sage_compendium.sage.n2_algebra")
+    assert n2_alg_mod.N2SymSuperfunctionsAlgebra.Monomial is n2_alg_mod.N2Monomial
+    assert n2_alg_mod.N2SymSuperfunctionsAlgebra.Jack is n2_alg_mod.N2Jack
+
+
 # ---------------------------------------------------------------------------
 # 7. Notebook Validation & End-to-End Execution Tests
 # ---------------------------------------------------------------------------
@@ -629,7 +623,6 @@ def test_sage_compendium_notebook_is_valid_python3():
         assert not syntax_warns, f"Cell {idx} emitted SyntaxWarning: {syntax_warns}"
 
 
-@requires_superpoly
 @pytest.mark.slow
 def test_superpoly_compendium_notebook_validates_and_executes_end_to_end():
     nb_path = PKG_ROOT / "SuperpolyCompendium.ipynb"
@@ -641,3 +634,16 @@ def test_superpoly_compendium_notebook_validates_and_executes_end_to_end():
     ns: dict = {}
     for idx, cell in enumerate(code_cells):
         exec(compile(cell.source, f"SuperpolyCompendium.ipynb#code-{idx}", "exec"), ns)
+
+
+@pytest.mark.slow
+def test_n2_compendium_notebook_validates_and_executes_end_to_end():
+    nb_path = PKG_ROOT / "notebooks" / "03_N2_Superpolynomials.ipynb"
+    nb = nbformat.read(str(nb_path), as_version=4)
+    nbformat.validate(nb)
+    code_cells = [c for c in nb.cells if c.cell_type == "code"]
+    assert len(code_cells) >= 4
+
+    ns: dict = {}
+    for idx, cell in enumerate(code_cells):
+        exec(compile(cell.source, f"03_N2_Superpolynomials.ipynb#code-{idx}", "exec"), ns)

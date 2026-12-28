@@ -141,10 +141,9 @@ class Monomial(Basis):
                     "than the length of the longest superpartition; monomials with "
                     "len(lambda) > N will be set to 0."
                 )
-            if getattr(superspace, "backend", "singular") == "superpoly":
-                from superpoly.n1.superspace import SuperspacePoly
-
+            if getattr(superspace, "backend", "singular") in ("core", "superpoly"):
                 from ..backend import sage_expr_to_sympy
+                from ..core.n1.superspace import SuperspacePoly
 
                 acc = SuperspacePoly.zero(superspace._N)
                 for spart, coeff in spart_coef.items():

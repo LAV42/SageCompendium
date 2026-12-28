@@ -1,67 +1,91 @@
-# Symmetric Superpolynomials Module for SageMath (`SageCompendium` v2.1)
+# Unified $\mathcal{N}=1$ & $\mathcal{N}=2$ Symmetric Superpolynomials (`SageCompendium` v3.0)
 
-Companion SageMath 9–10+ package, pure-Python bridge, and interactive notebooks for:
+Unified pure-Python + FLINT + optional C++20 computational library, modular SageMath 9–10+ package, and executable research compendium for:
 
-> **L. Alarie-Vézina, O. Blondeau-Fournier, P. Desrosiers, L. Lapointe, and P. Mathieu**,
-> *Symmetric functions in superspace: a compendium of results and open problems (including a SageMath worksheet)*,
-> [arXiv:1903.07777](https://arxiv.org/abs/1903.07777) (2019).
+- **L. Alarie-Vézina, O. Blondeau-Fournier, P. Desrosiers, L. Lapointe, and P. Mathieu**,
+  *Symmetric functions in superspace: a compendium of results and open problems (including a SageMath worksheet)*,
+  [arXiv:1903.07777](https://arxiv.org/abs/1903.07777) (2019).
+- **L. Alarie-Vézina, L. Lapointe, and P. Mathieu**,
+  *$\mathcal{N} \ge 2$ symmetric superpolynomials*,
+  [arXiv:1511.05002](https://arxiv.org/abs/1511.05002) (2015).
+- **L. Alarie-Vézina, P. Desrosiers, and P. Mathieu**,
+  *$\mathcal{N}=2$ symmetric superpolynomials and the supersymmetric Calogero–Moser–Sutherland model*,
+  [arXiv:1801.02421](https://arxiv.org/abs/1801.02421) (2018).
 
 ---
 
-## Highlights of v2.0 Modernisation
+## Highlights of v3.0
 
-Originally written for SageMath 8.1 (Python 2.7), `SageCompendium` has been refactored into a standard, modular Python 3 / SageMath 9–10+ package (`src/sage_compendium/` + `pyproject.toml`) while keeping full backwards compatibility with legacy `load('all.py')` workflows and preserving the entire upstream git history:
-
-1. **Standard Package Layout (`src/sage_compendium/`)**:
-   - `superpartition.py`: `BosonicPartition`, `FermionicPartition`, `Superpartition`, `Superpartitions` (proper `__hash__`/`_richcmp_`, fixed `op_NE` on `BosonicPartition`, fixed empty `conjugate()`, Python 3 `chr` diagrams, `dict_keys`-safe `sort_by_dominance`, integer `// 2`).
-   - `pieri.py`: Pure-Python, bug-fixed Pieri rules (`is_RMI`, `is_CMI`, `is_RMII`, `is_CMII`, row/column multiplications, and direct `p <-> s`, `h <-> s*`, `e <-> sbar`, `p <-> sbar*` transition matrices ported from `origin/pieri` without the `sbar` triangularity bug of commit `9062893`).
-   - `backend.py`: **Shared-machinery adapter** connecting `SageCompendium` to [`superpoly`](../superpoly/). When `superpoly` is installed, heavy sector computations (C++20 native monomial products, FLINT-accelerated Jack/Macdonald expansions, FLINT Pieri super-Schurs, and pure-Python superspace operators) are delegated automatically and coerced directly into Sage's `QQ['q', 't', 'alpha'].fraction_field()` without touching `SR`. Falls back cleanly to pure SageMath if `superpoly` is absent.
-   - `cache.py`: Portable, versioned JSON / gzipped-JSON cache (`SuperCache`) replacing fragile Python 2 `.sobj` pickles, with graceful read-only fallback for legacy `.sobj` files.
-   - `algebra.py`: Modernized `SymSuperfunctionsAlgebra` eliminating all `BR(SR(...))` symbolic-ring round-trips, fixing the monomial product bosonic summand-pair multiplicity bug, fixing `morph_Schur_to_SchurBarStar`, fixing `Gqt`/`rho_qt` generator unpacking, and using exact `QQ(t)` limits in `_schur_qt_limit`.
-   - `superspace.py`: Modernized `Superspace` (alias `superspace`) with **zero `globals()` pollution** (variables stored on `self` + opt-in `inject_variables(namespace)`), canonical `apply_permutation` (alias `apply_permuation`), and dual Singular / `superpoly` backends.
-   - Thin root shims (`all.py`, `__init__.py`, `superpartition.py`, `superspace.py`, `sym_superfunct.py`) preserve backwards compatibility with legacy `load('all.py')` and existing Sage scripts.
-2. **Modernised Notebooks**:
-   - `SageCompendium.ipynb`: Full 338-cell SageMath companion worksheet updated to modern `SageMath` / Python 3 metadata and syntax (`list(range(...))`, `list(.keys())[0]`, `list(.values())`, integer `// 2`, raw LaTeX strings, explicit `x_vars()`/`theta_vars()` unpacking).
-   - `SuperpolyCompendium.ipynb`: Runnable pure-Python companion notebook mirroring all 7 sections of `arXiv:1903.07777` (Superpartitions, Superspace, Classical Bases, Jack, Macdonald, Double Macdonald, Super-Schurs & Pieri) using `superpoly` + `sage_compendium` with zero Sage/Singular dependencies.
+1. **Zero-Sage Pure-Python + FLINT + Optional C++20 Core (`sage_compendium.n1`, `sage_compendium.n2`)**:
+   - **$\mathcal{N}=1$ (`sage_compendium.n1`)**: `Superpartition`, classical bases (`m`, `p`, `e`, `h`, `g_alpha`, `g_qt`), FLINT-accelerated Jack (`P_alpha`) and Macdonald (`P_qt`) superpolynomials, all 4 super-Schur bases (`s`, `sbar`, `s_star`, `sbar_star`) via Direct Pieri & Super-Bernstein vertex operators (`arXiv:1802.01705`), Cherednik/Dunkl/Hecke non-symmetric Jack & Macdonald symmetrization, integral/modified forms, and explicit `SuperspacePoly` CMS operators ($D_{\text{Jack}}, \Delta_{\text{Jack}}$).
+   - **Published $\mathcal{N}=2$ (`sage_compendium.n2`)**: `N2Superpartition` across all 6 $S_3$ ordering modes, star quatuor, classical bases & $\hat{\omega}_\alpha$, FLINT-accelerated $\mathcal{N}=2$ Jack superpolynomials, $\mathcal{N}=2$ sCMS Hamiltonian & conserved charges ($\bar{\underline{I}}_n, \bar{I}_n, \underline{I}_n$), down-hooks, evaluation formula, and **16/16 bit-for-bit parity** against published Maple reference tables.
+   - **Optional C++20 Native Kernel (`cpp/superpoly_core.cpp`)**: 24 compiled combinatorics & Pieri kernels (`python cpp/build_native.py`) with automatic pure-Python fallback.
+2. **Modular SageMath 9–10+ `CombinatorialFreeModule` Layer (`sage_compendium.sage`)**:
+   - Cleanly decomposed `SymSuperfunctionsAlgebra` ($\mathcal{N}=1$) and `N2SymSuperfunctionsAlgebra` ($\mathcal{N}=2$), delegating heavy computations directly to `sage_compendium.core` with zero `BR(SR(...))` symbolic-ring round-trips and 100% backwards compatibility for `load('all.py')` and existing scripts.
+3. **Executable Notebooks & AI-Agent Infrastructure**:
+   - `SuperpolyCompendium.ipynb` (pure-Python $\mathcal{N}=1$), `notebooks/03_N2_Superpolynomials.ipynb` (pure-Python $\mathcal{N}=2$), and modernized `SageCompendium.ipynb` (338-cell SageMath 10+ worksheet).
+   - First-class `AGENTS.md` (`CLAUDE.md` symlink), bundled `.agents/skills/`, `docs/NOTATION_ROSETTA.md`, `docs/CONJECTURES.yaml`, `docs/LITERATURE_MAP.md`, `CITATION.cff`, MkDocs Material + KaTeX docs, and multi-OS + SageMath 10 GitHub Actions CI.
 
 ---
 
 ## Quick Start
 
-### Option A: Inside SageMath 9.x / 10.x (Legacy or Editable Install)
+### Pure Python (Zero SageMath / Singular Required)
+
 ```bash
-cd packages/SageCompendium
-sage
+pip install -e .
+# Optional: compile the C++20 native combinatorics & Pieri kernel
+pip install pybind11 && python cpp/build_native.py
 ```
-Inside Sage:
+
+```python
+from sage_compendium.n1 import P_alpha, P_qt, s, m, p
+from sage_compendium.n2 import N2Superpartition, flint_n2_jack_sector
+
+# N=1 Jack, Macdonald, and Direct-Pieri super-Schur
+print(m(P_alpha[[2], [1]]))
+print(p(s[[2, 0], [1]]))
+print(m(P_qt[[1], [1]]))
+
+# N=2 Jack superpolynomials (all 6 S_3 ordering modes)
+jacks = flint_n2_jack_sector(2, 1, 0, 1, mode=(1, 2, 3))
+```
+
+### Inside SageMath 9.x / 10.x
+
 ```python
 load('all.py')
 super_init()
 
-# Example: Jack superpolynomials and fast Pieri super-Schurs
+# N=1 Jack and Direct-Pieri super-Schur
 J = Sym.Jack()
 s = Sym.Schur()
 m(J[[2], [1]])
 p(s[[2, 0], [1]])
-```
-Or install into Sage's Python environment:
-```bash
-sage -pip install -e .
+
+# N=2 Symmetric superfunctions in SageMath
+from sage_compendium import N2SymSuperfunctionsAlgebra
+Sym2 = N2SymSuperfunctionsAlgebra(QQqta, mode=(1, 2, 3))
+m2, J2 = Sym2.Monomial(), Sym2.Jack()
 ```
 
-### Option B: Pure Python (No SageMath / Singular Required)
-Install with `superpoly` (or run from the workspace `uv` environment):
+---
+
+## Testing & Linting
+
 ```bash
-uv run pytest -v packages/SageCompendium/tests/test_sage_compendium.py
+pytest -m "not slow" -v   # Fast unit, AST hygiene & core suite (< 5 s)
+pytest -v                 # Full suite including 16/16 N=2 Maple parity & notebooks
+ruff check src tests
 ```
-Open `SuperpolyCompendium.ipynb` in Jupyter to explore every section of `arXiv:1903.07777` interactively in pure Python.
 
 ---
 
 ## Documentation & AI-Agent Infrastructure
 
 - [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` symlink) & [`.agents/skills/`](.agents/skills/) — Ground rules, sign traps, dual-path verification protocol, and reusable agent workflows.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Modular `sage/` layout, shared-machinery integration, and bug-fix audit.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Unified `core/{n1,n2}` + modular `sage/` layout and bug-fix audit.
 - [`docs/NOTATION_ROSETTA.md`](docs/NOTATION_ROSETTA.md) — Unified sign & notation dictionary across papers and code.
 - [`docs/CONJECTURES.yaml`](docs/CONJECTURES.yaml) — Machine-readable catalog of open problems (`arXiv:1903.07777`, `1511.05002`, `1801.02421`).
 - [`docs/LITERATURE_MAP.md`](docs/LITERATURE_MAP.md) — Paper-and-equation to code cross-reference index.
+- [`CITATION.cff`](CITATION.cff) — Machine-readable academic citation metadata.

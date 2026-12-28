@@ -1,22 +1,22 @@
-# `SageCompendium` v2.1 Architecture & Bug-Fix Analysis
+# `SageCompendium` v3.0 Architecture & Bug-Fix Analysis
 
 ## Package Layout
 
 | Path | Responsibility | Requires Sage? |
 | --- | --- | :---: |
-| `pyproject.toml` | Standard PEP 621 / Hatchling package definition (`sage-compendium` v2.1.0), pytest `slow` markers, `ruff` & `mypy` config. | No |
-| `AGENTS.md` (`CLAUDE.md`) & `.agents/skills/` | Cross-agent research contract, mathematical sign-trap checklist, and bundled agent skills (`verify-superpoly`, `add-basis-or-operator`, `check-conventions`). | No |
-| `docs/{NOTATION_ROSETTA.md,CONJECTURES.yaml,LITERATURE_MAP.md}` | Unified sign/notation dictionary, machine-readable open-problem catalog, and paper-to-code index. | No |
-| `.github/workflows/{ci.yml,sage-ci.yml}` | Multi-OS Python 3.10–3.12 lint/pytest CI and SageMath 10 container integration CI. | No |
-| `src/sage_compendium/__init__.py` | Top-level public API with lazy SageMath exports so pure-Python submodules always import cleanly. | No |
-| `src/sage_compendium/pieri.py` | Bug-fixed combinatorial Pieri rules (`is_RMI`, `is_CMI`, `is_RMII`, `is_CMII`), row/column multiplications, pure-Python bosonic Murnaghan–Nakayama/Pieri seeds, and direct rational transition matrices (`p <-> s`, `h <-> s*`, `e <-> sbar`, `p <-> sbar*`). | No |
-| `src/sage_compendium/backend.py` | Shared-machinery adapter detecting `superpoly` (including C++20 `_native_bridge`, FLINT `flint_engine`, FLINT `pieri`, and `cache`) and coercing exact SymPy/FLINT rational functions directly into Sage's `QQ['q','t','alpha'].fraction_field()` without touching `SR`. | No |
-| `src/sage_compendium/cache.py` | Versioned portable JSON / `.json.gz` cache (`SuperCache`) accepting both `a1,a2;b1,b2` and `superpoly`'s `[a1,a2];[b1,b2]` keys, with graceful read-only fallback to legacy `.sobj` pickles. | No |
-| `src/sage_compendium/sage/` | Modular SageMath 9–10+ `CombinatorialFreeModule` layer split cleanly into `superpartition.py`, `superspace.py`, `bases_common.py`, `bases_classical.py`, `bases_schur.py`, `bases_orthogonal.py`, `morphisms.py`, and `algebra.py` (with zero `BR(SR(...))` anti-patterns). | Yes (except `superspace` w/ pure-Python backend) |
+| `pyproject.toml` & `CITATION.cff` | PEP 621 / Hatchling package (`sage-compendium` v3.0.0) with core `sympy`/`numpy`/`python-flint`, optional `[native]`/`[docs]`/`[dev]`, pytest `slow` markers, `ruff`/`mypy`, and Zenodo-ready citation metadata. | No |
+| `src/sage_compendium/core/n1/` (`sage_compendium.n1`) | Standalone pure-Python + FLINT + C++20 $\mathcal{N}=1$ engine (`superpartition`, `algebra`, `flint_engine`, `pieri`, `bernstein`, `cherednik`, `superspace`). | No |
+| `src/sage_compendium/core/n2/` (`sage_compendium.n2`) | Standalone published $\mathcal{N}=2$ engine (`1511.05002`, `1801.02421`: `superpartition`, `algebra`, `flint_n2`, 6 $S_3$ modes, FLINT Jacks, sCMS Hamiltonian & conserved charges `Ibarbar`/`Ibar`/`Iubar`, Maple table loader). | No |
+| `cpp/superpoly_core.cpp`, `cpp/build_native.py` | Optional 24-kernel C++20 pybind11 accelerator (`57×–314×` combinatorics speedup) with automatic pure-Python fallback. | No |
+| `src/sage_compendium/pieri.py` | Pure-Python bug-fixed Pieri rules (`is_RMI`, `is_CMI`, `is_RMII`, `is_CMII`) and direct rational transition matrices. | No |
+| `src/sage_compendium/backend.py` | Built-in adapter delegating heavy SageMath operations to `sage_compendium.core` and coercing exact rational functions into `QQ['q','t','alpha'].fraction_field()` without touching `SR`. | No |
+| `src/sage_compendium/cache.py` | Versioned portable JSON / `.json.gz` cache (`SuperCache`) with graceful read-only fallback to legacy `.sobj` pickles. | No |
+| `src/sage_compendium/sage/` | Modular SageMath 9–10+ `CombinatorialFreeModule` layer for both $\mathcal{N}=1$ (`SymSuperfunctionsAlgebra`) and $\mathcal{N}=2$ (`N2SymSuperfunctionsAlgebra`). | Yes (except `superspace` w/ `backend="core"`) |
 | `src/sage_compendium/{algebra,superpartition,superspace}.py` & root `*.py` | Thin backwards-compatible shims preserving `load('all.py')` and all existing imports. | Thin shim |
+| `SuperpolyCompendium.ipynb` & `notebooks/03_N2_Superpolynomials.ipynb` | Standalone executable pure-Python companion notebooks for $\mathcal{N}=1$ (`1903.07777`) and $\mathcal{N}=2$ (`1511.05002`, `1801.02421`). | No |
 | `SageCompendium.ipynb` | 338-cell SageMath companion notebook modernized to Python 3 / SageMath 9–10+. | Yes |
-| `SuperpolyCompendium.ipynb` | Runnable pure-Python companion notebook covering all 7 sections of `arXiv:1903.07777` via `superpoly` + `sage_compendium`. | No |
-| `tests/test_sage_compendium.py` | Fast (`pytest -m "not slow"`) + full pytest suite covering AST hygiene, Pieri rules, monomial regressions, backend coercion, JSON caches, `Superspace`, modular `sage/` mock-Sage checks, shims, and notebooks. | No |
+| `AGENTS.md` (`CLAUDE.md`), `.agents/skills/`, `docs/`, `mkdocs.yml` | Cross-agent contract, bundled skills, Rosetta Stone, machine-readable `CONJECTURES.yaml`, literature map, and MkDocs Material + KaTeX docs. | No |
+| `tests/{test_sage_compendium.py,n1/,n2/,fixtures/n2_jacks/}` | Unified test suite covering AST hygiene, N=1 core/FLINT/Cherednik/Bernstein/Pieri, N=2 core/sCMS/charges + 16/16 Maple `Jacks_*.txt` parity fixtures, mock-Sage layers, and notebooks. | No |
 
 ---
 

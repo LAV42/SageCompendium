@@ -3,9 +3,7 @@ name: SageMath Integration CI
 on:
   pull_request:
     paths:
-      - "src/sage_compendium/sage/**"
-      - "src/sage_compendium/pieri.py"
-      - "src/sage_compendium/cache.py"
+      - "src/sage_compendium/**"
       - "tests/**"
       - ".github/workflows/sage-ci.yml"
   schedule:
@@ -22,26 +20,37 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify SageMath installation and import sage_compendium
+      - name: Install core dependencies inside SageMath Python
+        run: sage -pip install sympy numpy python-flint
+
+      - name: Verify N=1 and N=2 SageMath algebras end-to-end
         run: |
           sage -python -c "
           import sys
           sys.path.insert(0, 'src')
           from sage.rings.rational_field import QQ
-          from sage_compendium import SymSuperfunctionsAlgebra, Superpartitions
+          from sage_compendium import SymSuperfunctionsAlgebra, N2SymSuperfunctionsAlgebra, Superpartitions
+          from sage_compendium.n2 import N2Superpartition
+
+          # 1. N=1 SymSuperfunctionsAlgebra
           QQqta = QQ['q', 't', 'alpha'].fraction_field()
           Sym = SymSuperfunctionsAlgebra(QQqta)
           m = Sym.Monomial()
           p = Sym.Powersum()
           s = Sym.Schur()
           J = Sym.Jack()
-          # Monomial product summand-pair regression: m[[],[3,2]] * m[[],[2,1]] at [4,4] == 2
           prod_m = m[[], [3, 2]] * m[[], [2, 1]]
           assert prod_m.coefficient(Superpartitions()([[], [4, 4]])) == 2
-          # Direct Pieri super-Schur round-trip
           assert s(p(s[[2, 0], [1]])) == s[[2, 0], [1]]
-          # Jack expansion in monomial basis
           j21 = m(J[[2], [1]])
           assert j21.coefficient(Superpartitions()([[2], [1]])) == 1
-          print('SageMath integration check PASSED:', j21)
+
+          # 2. N=2 N2SymSuperfunctionsAlgebra
+          Sym2 = N2SymSuperfunctionsAlgebra(QQqta, mode=(1, 2, 3))
+          m2 = Sym2.Monomial()
+          J2 = Sym2.Jack()
+          sp2 = N2Superpartition([1], [0], [], [1])
+          j2_expr = m2(J2[sp2])
+          assert j2_expr.coefficient(sp2) == 1
+          print('SageMath N=1 & N=2 integration checks PASSED!')
           "
