@@ -1,5 +1,7 @@
 # `SageCompendium` v3.0
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25731991.svg)](https://doi.org/10.5281/zenodo.25731991)
+
 Unified pure-Python + FLINT + optional C++20 and SageMath 9–10+ reference library for **$\mathcal{N}=1$ and $\mathcal{N}=2$ symmetric superpolynomials**.
 
 - **$\mathcal{N}=1$ Compendium**: L. Alarie-Vézina, O. Blondeau-Fournier, P. Desrosiers, L. Lapointe, P. Mathieu, *Symmetric functions in superspace: a compendium of results and open problems* ([arXiv:1903.07777](https://arxiv.org/abs/1903.07777)).

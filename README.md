@@ -1,5 +1,10 @@
 # Unified $\mathcal{N}=1$ & $\mathcal{N}=2$ Symmetric Superpolynomials (`SageCompendium` v3.0)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25731991.svg)](https://doi.org/10.5281/zenodo.25731991)
+[![CI](https://github.com/LAV42/SageCompendium/actions/workflows/ci.yml/badge.svg)](https://github.com/LAV42/SageCompendium/actions/workflows/ci.yml)
+[![SageMath 10](https://github.com/LAV42/SageCompendium/actions/workflows/sage-ci.yml/badge.svg)](https://github.com/LAV42/SageCompendium/actions/workflows/sage-ci.yml)
+[![Docs](https://img.shields.io/badge/docs-KaTeX%20GitHub%20Pages-teal)](https://lav42.github.io/SageCompendium/)
+
 Unified pure-Python + FLINT + optional C++20 computational library, modular SageMath 9–10+ package, and executable research compendium for:
 
 - **L. Alarie-Vézina, O. Blondeau-Fournier, P. Desrosiers, L. Lapointe, and P. Mathieu**,

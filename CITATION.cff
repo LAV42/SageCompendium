@@ -4,6 +4,7 @@ message: "If you use SageCompendium in academic work, please cite the companion 
 type: software
 version: "3.0.1"
 date-released: "2026-12-28"
+doi: "10.5281/zenodo.25731991"
 license: MIT
 repository-code: "https://github.com/LAV42/SageCompendium"
 url: "https://lav42.github.io/SageCompendium/"
