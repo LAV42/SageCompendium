@@ -17,6 +17,7 @@ from typing import Any, Sequence
 
 from sage.categories.algebras import Algebras
 from sage.categories.realizations import Category_realization_of_parent
+from sage.categories.sets_cat import Sets
 from sage.combinat.free_module import CombinatorialFreeModule
 from sage.misc.bindable_class import BindableClass
 from sage.misc.cachefunc import cached_method
@@ -57,6 +58,22 @@ def _as_n2_spart(key: Any) -> N2Superpartition:
     )
 
 
+class N2Superpartitions(UniqueRepresentation, Parent):
+    """Index set of all N=2 superpartitions for SageMath ``CombinatorialFreeModule``."""
+
+    def __init__(self) -> None:
+        Parent.__init__(self, category=Sets())
+
+    def __contains__(self, x: Any) -> bool:
+        return isinstance(x, N2Superpartition)
+
+    def _element_constructor_(self, x: Any) -> N2Superpartition:
+        return _as_n2_spart(x)
+
+    def _repr_(self) -> str:
+        return "N=2 superpartitions"
+
+
 class N2Bases(Category_realization_of_parent):
     """Category of basis realizations for :class:`N2SymSuperfunctionsAlgebra`."""
 
@@ -80,10 +97,13 @@ class N2Bases(Category_realization_of_parent):
 
         def linear_from_dict(self, dic: dict[N2Superpartition, Any]):
             BR = self.base_ring()
-            return self.linear_combination(
-                (self(sp_k), sympy_expr_to_sage(coeff, BR))
-                for sp_k, coeff in dic.items()
-                if coeff != 0
+            return self._from_dict(
+                {
+                    sp_k: sympy_expr_to_sage(coeff, BR)
+                    for sp_k, coeff in dic.items()
+                    if coeff != 0
+                },
+                remove_zeros=True,
             )
 
 
@@ -92,7 +112,7 @@ class N2Basis(CombinatorialFreeModule, BindableClass):
 
     def __init__(self, A, **kwargs) -> None:
         CombinatorialFreeModule.__init__(
-            self, A.base_ring(), N2Superpartition, category=A.Bases(), bracket="", **kwargs
+            self, A.base_ring(), N2Superpartitions(), category=A.Bases(), bracket="", **kwargs
         )
 
     def one(self):
@@ -194,6 +214,7 @@ class N2SymSuperfunctionsAlgebra(UniqueRepresentation, Parent):
         self._base = some_ring
         self._mode = mode_t
         self._jack_cache: dict[tuple[int, int, int, int], dict[N2Superpartition, dict[N2Superpartition, Any]]] = {}
+        self._jack_inv_cache: dict[tuple[int, int, int, int], dict[N2Superpartition, dict[N2Superpartition, Any]]] = {}
 
         my_cat = Algebras(some_ring)
         Parent.__init__(self, category=my_cat.WithRealizations())
@@ -219,12 +240,14 @@ class N2SymSuperfunctionsAlgebra(UniqueRepresentation, Parent):
             self._Jack = self.Jack()
             self._Jack_to_m = self._Jack.module_morphism(
                 self.morph_Jack_to_m,
-                triangular="upper",
-                invertible=True,
                 codomain=self._M,
                 category=category,
             )
-            self._m_to_Jack = ~(self._Jack_to_m)
+            self._m_to_Jack = self._M.module_morphism(
+                self.morph_m_to_Jack,
+                codomain=self._Jack,
+                category=category,
+            )
             self._Jack_to_m.register_as_coercion()
             self._m_to_Jack.register_as_coercion()
 
@@ -254,11 +277,38 @@ class N2SymSuperfunctionsAlgebra(UniqueRepresentation, Parent):
     def morph_h_to_m(self, spart: N2Superpartition):
         return self._M.linear_from_dict(n2_h_to_m(spart))
 
+    def _ensure_jack_sector(self, sector: tuple[int, int, int, int]) -> None:
+        if sector not in self._jack_cache:
+            fwd = flint_n2_jack_sector(*sector, mode=self._mode)
+            self._jack_cache[sector] = fwd
+            # Invert unitriangular transition matrix in mode dominance order
+            import sympy as sp
+
+            ordered = n2_superpartitions(*sector, mode=self._mode)
+            inv: dict[N2Superpartition, dict[N2Superpartition, Any]] = {}
+            for lam in reversed(ordered):
+                row: dict[N2Superpartition, Any] = {lam: sp.Integer(1)}
+                for mu, coeff in fwd[lam].items():
+                    if mu == lam or coeff == 0:
+                        continue
+                    for nu, inv_c in inv[mu].items():
+                        val = sp.cancel(row.get(nu, sp.Integer(0)) - coeff * inv_c)
+                        if val == 0:
+                            row.pop(nu, None)
+                        else:
+                            row[nu] = val
+                inv[lam] = row
+            self._jack_inv_cache[sector] = inv
+
     def morph_Jack_to_m(self, spart: N2Superpartition):
         sector = spart.sector
-        if sector not in self._jack_cache:
-            self._jack_cache[sector] = flint_n2_jack_sector(*sector, mode=self._mode)
+        self._ensure_jack_sector(sector)
         return self._M.linear_from_dict(self._jack_cache[sector][spart])
+
+    def morph_m_to_Jack(self, spart: N2Superpartition):
+        sector = spart.sector
+        self._ensure_jack_sector(sector)
+        return self._Jack.linear_from_dict(self._jack_inv_cache[sector][spart])
 
     def a_realization(self):
         return self._M
@@ -275,5 +325,6 @@ __all__ = [
     "N2Jack",
     "N2Monomial",
     "N2Powersum",
+    "N2Superpartitions",
     "N2SymSuperfunctionsAlgebra",
 ]

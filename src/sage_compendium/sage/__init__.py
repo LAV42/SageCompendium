@@ -27,6 +27,7 @@ _LAZY_EXPORTS = {
     "_compare_tuples": ".superpartition",
     "SymSuperfunctionsAlgebra": ".algebra",
     "N2SymSuperfunctionsAlgebra": ".n2_algebra",
+    "N2Superpartitions": ".n2_algebra",
     "N2Bases": ".n2_algebra",
     "N2Basis": ".n2_algebra",
     "N2Monomial": ".n2_algebra",

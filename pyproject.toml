@@ -62,6 +62,7 @@ dev = [
 packages = ["src/sage_compendium"]
 
 [tool.pytest.ini_options]
+pythonpath = ["src"]
 testpaths = ["tests"]
 markers = [
     "slow: exhaustive sector sweeps, full parity checks, and end-to-end notebook execution",

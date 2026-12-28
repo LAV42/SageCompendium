@@ -48,9 +48,12 @@ jobs:
           # 2. N=2 N2SymSuperfunctionsAlgebra
           Sym2 = N2SymSuperfunctionsAlgebra(QQqta, mode=(1, 2, 3))
           m2 = Sym2.Monomial()
+          p2 = Sym2.Powersum()
           J2 = Sym2.Jack()
           sp2 = N2Superpartition([1], [0], [], [1])
           j2_expr = m2(J2[sp2])
           assert j2_expr.coefficient(sp2) == 1
+          assert J2(j2_expr) == J2[sp2]
+          assert m2(p2(m2[sp2])) == m2[sp2]
           print('SageMath N=1 & N=2 integration checks PASSED!')
           "
