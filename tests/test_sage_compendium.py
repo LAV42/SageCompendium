@@ -18,6 +18,7 @@ from __future__ import annotations
 import ast
 import importlib
 import importlib.util
+import inspect
 import py_compile
 import sys
 import types
@@ -34,27 +35,42 @@ SRC_DIR = PKG_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-import sage_compendium
-from sage_compendium import Superspace, SuperCache, backend, cache, pieri, superspace
-from superpoly import _native_bridge as native_bridge
-from superpoly.n1 import (
-    ALPHA,
-    Q,
-    T,
-    P_alpha,
-    P_qt,
-    Superpartition as SpSpart,
-    SuperspacePoly,
-    e,
-    h,
-    m,
-    p,
-    s,
-    s_star,
-    sbar,
-    sbar_star,
-    superpartitions,
+from sage_compendium import (  # noqa: E402
+    HAS_SUPERPOLY,
+    SuperCache,
+    Superspace,
+    backend,
+    cache,
+    pieri,
+    superspace,
 )
+
+requires_superpoly = pytest.mark.skipif(
+    not HAS_SUPERPOLY, reason="optional superpoly backend not installed"
+)
+
+if HAS_SUPERPOLY:
+    from superpoly import _native_bridge as native_bridge  # noqa: E402
+    from superpoly.n1 import (  # noqa: E402
+        ALPHA,
+        P_alpha,
+        Q,
+        T,
+        e,
+        h,
+        m,
+        p,
+        s,
+        s_star,
+        sbar,
+        sbar_star,
+        superpartitions,
+    )
+    from superpoly.n1 import Superpartition as SpSpart  # noqa: E402
+else:
+    ALPHA = sp.Symbol("alpha")
+    Q = sp.Symbol("q")
+    T = sp.Symbol("t")
 
 
 # ---------------------------------------------------------------------------
@@ -116,6 +132,7 @@ def test_ast_hygiene_no_py2_no_globals_pollution_no_sr_roundtrips():
 # ---------------------------------------------------------------------------
 
 
+@requires_superpoly
 def test_pieri_compendium_examples_rmi_and_rmii():
     """Exact verification of Compendium eq. (3430) [RMI] and eq. (3467) [RMII]."""
     lam = SpSpart([2], [4, 1])
@@ -151,6 +168,7 @@ def test_pieri_compendium_examples_rmi_and_rmii():
     assert rmii == expected_rmii
 
 
+@requires_superpoly
 def test_pieri_rmi_rule_ii_and_simultaneous_circle_stepdown_regressions():
     """Regressions for the two subtle bugs caught in origin/pieri's is_RMI."""
     # Bug 1 (Rule I(ii)): s_(0;1) * h_2 MUST exclude (1;2) because row 1 of Lambda has length 1 < 2
@@ -172,6 +190,8 @@ def test_pieri_rmi_rule_ii_and_simultaneous_circle_stepdown_regressions():
     assert res3[SpSpart([2, 1, 0], [2])] == 1
 
 
+@requires_superpoly
+@pytest.mark.slow
 def test_pieri_all_four_predicates_match_superpoly_and_native():
     """Verify RMI, CMI, RMII, CMII and all 4 Pieri transitions against superpoly."""
     # Cross-check against C++20 native Pieri engine up to n=5, m=3
@@ -206,6 +226,8 @@ def test_pieri_all_four_predicates_match_superpoly_and_native():
                     assert got_cmii == (s_star(lam) * rhs_ss).terms
 
 
+@requires_superpoly
+@pytest.mark.slow
 def test_pieri_all_four_sector_transitions_no_triangularity_bug():
     """Verify p<->s, h<->s*, e<->sbar, p<->sbar* including exact (-1)^m and (-1)^{m+r} signs."""
     for sector in [(3, 0), (2, 1), (3, 1), (2, 2), (3, 2), (4, 3)]:
@@ -229,6 +251,7 @@ def test_pieri_all_four_sector_transitions_no_triangularity_bug():
 # ---------------------------------------------------------------------------
 
 
+@requires_superpoly
 def test_monomial_product_bosonic_summand_pair_regression():
     """Regression test: m[[],[3,2]] * m[[],[2,1]] at m[[],[4,4]] must equal 2, not 1."""
     b = backend.get_backend()
@@ -239,6 +262,27 @@ def test_monomial_product_bosonic_summand_pair_regression():
     assert m(h[[], [3, 3]]).coefficient(SpSpart([], [3, 3])) == 4
 
 
+def test_sympy_ring_coercion_without_sr():
+    """Verify exact sympy_expr_to_sage coercion works standalone without superpoly."""
+
+    class MockField:
+        def __init__(self):
+            self._gens = {"q": Q, "t": T, "alpha": ALPHA}
+
+        def gens_dict(self):
+            return self._gens
+
+        def __call__(self, val):
+            return sp.sympify(val)
+
+    ring = MockField()
+    expr = (2 * Q**2 * T - 3 * ALPHA + sp.Rational(5, 7)) / (1 - Q * T)
+    coerced = backend.sympy_expr_to_sage(expr, ring)
+    assert sp.simplify(coerced - expr) == 0
+    assert sp.simplify(backend.sage_expr_to_sympy(coerced) - expr) == 0
+
+
+@requires_superpoly
 def test_backend_capabilities_toggle_and_ring_coercion():
     assert backend.superpoly_available() is True
     b = backend.get_backend()
@@ -292,12 +336,16 @@ def test_portable_json_cache_roundtrip_and_legacy_fallback(tmp_path: Path):
     assert cache.decode_spart_key(";") == ((), ())
     assert cache.decode_spart_key("[];[]") == ((), ())
 
-    b = backend.get_backend()
-    jack_21 = b.jack_sector(2, 1)
+    sample_sector = {
+        ((2,), ()): {((2,), ()): sp.Integer(1), ((1,), (1,)): 2 / (ALPHA + 1)},
+        ((1,), (1,)): {((1,), (1,)): sp.Integer(1)},
+    }
+    if HAS_SUPERPOLY:
+        sample_sector = backend.get_backend().jack_sector(2, 1)
 
     # Plain JSON round-trip
     sc = SuperCache(tmp_path, compress=False)
-    out_file = sc.update_sector("Jack_m", (2, 1), jack_21)
+    out_file = sc.update_sector("Jack_m", (2, 1), sample_sector)
     assert out_file.is_file() and out_file.suffix == ".json"
     assert sc.available_sectors("Jack_m") == [(2, 1)]
 
@@ -306,19 +354,20 @@ def test_portable_json_cache_roundtrip_and_legacy_fallback(tmp_path: Path):
         spart_builder=lambda f, b_parts: (f, b_parts),
         coeff_parser=lambda raw: sp.cancel(sp.sympify(raw)),
     )
-    assert loaded[(2, 1)] == jack_21
+    assert loaded[(2, 1)] == sample_sector
 
     # Gzipped JSON round-trip
     gz_dir = tmp_path / "gz"
     sc_gz = SuperCache(gz_dir, compress=True)
-    gz_file = sc_gz.save_basis_cache("Macdo_m", {(2, 1): b.macdonald_sector(2, 1)})
+    macdo_sample = backend.get_backend().macdonald_sector(2, 1) if HAS_SUPERPOLY else sample_sector
+    gz_file = sc_gz.save_basis_cache("Macdo_m", {(2, 1): macdo_sample})
     assert gz_file.name == "Macdo_m.json.gz"
     loaded_gz = sc_gz.load_basis_cache(
         "Macdo_m",
         spart_builder=lambda f, b_parts: (f, b_parts),
         coeff_parser=lambda raw: sp.cancel(sp.sympify(raw)),
     )
-    assert len(loaded_gz[(2, 1)]) == 4
+    assert len(loaded_gz[(2, 1)]) == len(macdo_sample)
 
     # Graceful fallback when only legacy Python 2 .sobj files exist without SageMath
     legacy_dir = tmp_path / "legacy"
@@ -333,6 +382,7 @@ def test_portable_json_cache_roundtrip_and_legacy_fallback(tmp_path: Path):
 # ---------------------------------------------------------------------------
 
 
+@requires_superpoly
 def test_superspace_superpoly_backend_no_globals_pollution():
     before_globals = set(globals().keys())
     ss = superspace(4, backend="superpoly")
@@ -435,9 +485,11 @@ def _install_mock_sage(monkeypatch: pytest.MonkeyPatch) -> None:
     add_mod("sage")
     add_mod("sage.arith")
     add_mod("sage.arith.srange", srange=lambda a, b, step=1: list(range(a, b, step)))
+    add_mod("sage.arith.functions", lcm=lambda a, b=None: 1)
     add_mod("sage.arith.misc", gcd=lambda a, b=None: 1, lcm=lambda a, b=None: 1)
     add_mod("sage.categories")
     add_mod("sage.categories.sets_cat", Sets=MockSets)
+    add_mod("sage.categories.algebras", Algebras=lambda r: MockCategory())
     add_mod("sage.categories.all", Algebras=lambda r: MockCategory())
     add_mod("sage.categories.realizations", Category_realization_of_parent=MockCategory)
     add_mod("sage.combinat")
@@ -471,6 +523,13 @@ def test_mock_sage_superpartition_algebra_and_legacy_shims(monkeypatch: pytest.M
     _install_mock_sage(monkeypatch)
     # Remove any cached imports of these modules so they reload cleanly against mock sage
     for mod_name in [
+        "sage_compendium.sage.superpartition",
+        "sage_compendium.sage.bases_common",
+        "sage_compendium.sage.bases_classical",
+        "sage_compendium.sage.bases_schur",
+        "sage_compendium.sage.bases_orthogonal",
+        "sage_compendium.sage.morphisms",
+        "sage_compendium.sage.algebra",
         "sage_compendium.superpartition",
         "sage_compendium.algebra",
         "superpartition",
@@ -482,8 +541,15 @@ def test_mock_sage_superpartition_algebra_and_legacy_shims(monkeypatch: pytest.M
 
     monkeypatch.syspath_prepend(str(PKG_ROOT))
 
-    sp_mod = importlib.import_module("sage_compendium.superpartition")
-    alg_mod = importlib.import_module("sage_compendium.algebra")
+    sp_mod = importlib.import_module("sage_compendium.sage.superpartition")
+    alg_mod = importlib.import_module("sage_compendium.sage.algebra")
+    compat_sp = importlib.import_module("sage_compendium.superpartition")
+    compat_alg = importlib.import_module("sage_compendium.algebra")
+    assert compat_sp.Superpartitions is sp_mod.Superpartitions
+    assert compat_alg.SymSuperfunctionsAlgebra is alg_mod.SymSuperfunctionsAlgebra
+    assert alg_mod.SymSuperfunctionsAlgebra.Monomial is alg_mod.Monomial
+    assert alg_mod.SymSuperfunctionsAlgebra.Jack is alg_mod.Jack
+    assert alg_mod.SymSuperfunctionsAlgebra.Macdonald is alg_mod.Macdonald
 
     # 1. BosonicPartition edge cases: empty conjugate & op_NE on equal partitions!
     bp_empty = sp_mod._BosonicPartitions([])
@@ -522,13 +588,9 @@ def test_mock_sage_superpartition_algebra_and_legacy_shims(monkeypatch: pytest.M
     assert coeff_44 == 2, f"Expected 2 for m[[],[3,2]]*m[[],[2,1]] at [4,4], got {coeff_44}"
 
     # 4. Verify morph_Schur_to_SchurBarStar uses self._SchurBarStar (NOT self._SchurStar!)
-    morph_src = (SRC_DIR / "sage_compendium" / "algebra.py").read_text(encoding="utf-8")
-    tree = ast.parse(morph_src)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == "morph_Schur_to_SchurBarStar":
-            segment = ast.get_source_segment(morph_src, node) or ""
-            assert "_SchurBarStar" in segment
-            assert "self._SchurStar(" not in segment
+    segment = inspect.getsource(alg_mod.SymSuperfunctionsAlgebra.morph_Schur_to_SchurBarStar)
+    assert "_SchurBarStar" in segment
+    assert "self._SchurStar(" not in segment
 
     # 5. Verify thin backwards-compatible shims at repo root re-export exact objects
     shim_sp = importlib.import_module("superpartition")
@@ -567,6 +629,8 @@ def test_sage_compendium_notebook_is_valid_python3():
         assert not syntax_warns, f"Cell {idx} emitted SyntaxWarning: {syntax_warns}"
 
 
+@requires_superpoly
+@pytest.mark.slow
 def test_superpoly_compendium_notebook_validates_and_executes_end_to_end():
     nb_path = PKG_ROOT / "SuperpolyCompendium.ipynb"
     nb = nbformat.read(str(nb_path), as_version=4)

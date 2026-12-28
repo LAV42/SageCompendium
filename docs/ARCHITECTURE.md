@@ -1,21 +1,22 @@
-# `SageCompendium` v2.0 Architecture & Bug-Fix Analysis
+# `SageCompendium` v2.1 Architecture & Bug-Fix Analysis
 
 ## Package Layout
 
 | Path | Responsibility | Requires Sage? |
 | --- | --- | :---: |
-| `pyproject.toml` | Standard PEP 621 / Hatchling package definition (`sage-compendium` v2.0.0). | No |
+| `pyproject.toml` | Standard PEP 621 / Hatchling package definition (`sage-compendium` v2.1.0), pytest `slow` markers, `ruff` & `mypy` config. | No |
+| `AGENTS.md` (`CLAUDE.md`) & `.agents/skills/` | Cross-agent research contract, mathematical sign-trap checklist, and bundled agent skills (`verify-superpoly`, `add-basis-or-operator`, `check-conventions`). | No |
+| `docs/{NOTATION_ROSETTA.md,CONJECTURES.yaml,LITERATURE_MAP.md}` | Unified sign/notation dictionary, machine-readable open-problem catalog, and paper-to-code index. | No |
+| `.github/workflows/{ci.yml,sage-ci.yml}` | Multi-OS Python 3.10–3.12 lint/pytest CI and SageMath 10 container integration CI. | No |
 | `src/sage_compendium/__init__.py` | Top-level public API with lazy SageMath exports so pure-Python submodules always import cleanly. | No |
 | `src/sage_compendium/pieri.py` | Bug-fixed combinatorial Pieri rules (`is_RMI`, `is_CMI`, `is_RMII`, `is_CMII`), row/column multiplications, pure-Python bosonic Murnaghan–Nakayama/Pieri seeds, and direct rational transition matrices (`p <-> s`, `h <-> s*`, `e <-> sbar`, `p <-> sbar*`). | No |
 | `src/sage_compendium/backend.py` | Shared-machinery adapter detecting `superpoly` (including C++20 `_native_bridge`, FLINT `flint_engine`, FLINT `pieri`, and `cache`) and coercing exact SymPy/FLINT rational functions directly into Sage's `QQ['q','t','alpha'].fraction_field()` without touching `SR`. | No |
 | `src/sage_compendium/cache.py` | Versioned portable JSON / `.json.gz` cache (`SuperCache`) accepting both `a1,a2;b1,b2` and `superpoly`'s `[a1,a2];[b1,b2]` keys, with graceful read-only fallback to legacy `.sobj` pickles. | No |
-| `src/sage_compendium/superspace.py` | `Superspace` (alias `superspace`) with zero `globals()` pollution, explicit `inject_variables(namespace)`, canonical `apply_permutation` (alias `apply_permuation`), and dual Singular / `superpoly` backends. | Optional |
-| `src/sage_compendium/superpartition.py` | Modernized Python 3 / Sage 9–10+ `BosonicPartition`, `FermionicPartition`, `Superpartition`, `Superpartitions` with proper `__hash__`/`_richcmp_`, Unicode `chr` diagrams, and deterministic dominance sorting. | Yes |
-| `src/sage_compendium/algebra.py` | Modernized `SymSuperfunctionsAlgebra` integrating `pieri.py`, `backend.py`, and `cache.py` with zero `BR(SR(...))` anti-patterns. | Yes |
-| `all.py`, `__init__.py`, `superpartition.py`, `superspace.py`, `sym_superfunct.py` | Thin backwards-compatible root shims supporting legacy `load('all.py')` and existing Sage imports. | Thin shim |
+| `src/sage_compendium/sage/` | Modular SageMath 9–10+ `CombinatorialFreeModule` layer split cleanly into `superpartition.py`, `superspace.py`, `bases_common.py`, `bases_classical.py`, `bases_schur.py`, `bases_orthogonal.py`, `morphisms.py`, and `algebra.py` (with zero `BR(SR(...))` anti-patterns). | Yes (except `superspace` w/ pure-Python backend) |
+| `src/sage_compendium/{algebra,superpartition,superspace}.py` & root `*.py` | Thin backwards-compatible shims preserving `load('all.py')` and all existing imports. | Thin shim |
 | `SageCompendium.ipynb` | 338-cell SageMath companion notebook modernized to Python 3 / SageMath 9–10+. | Yes |
 | `SuperpolyCompendium.ipynb` | Runnable pure-Python companion notebook covering all 7 sections of `arXiv:1903.07777` via `superpoly` + `sage_compendium`. | No |
-| `tests/test_sage_compendium.py` | Pure-Python + mock-Sage `pytest` suite covering AST hygiene, Pieri rules, monomial regressions, backend coercion, JSON caches, `Superspace`, shims, and both notebooks. | No |
+| `tests/test_sage_compendium.py` | Fast (`pytest -m "not slow"`) + full pytest suite covering AST hygiene, Pieri rules, monomial regressions, backend coercion, JSON caches, `Superspace`, modular `sage/` mock-Sage checks, shims, and notebooks. | No |
 
 ---
 
