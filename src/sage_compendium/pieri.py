@@ -81,6 +81,10 @@ def _make_same_type(template: Any, ferm: Sequence[int], bos: Sequence[int]) -> A
 def _default_sector_generator(template: Any) -> Callable[[int, int], list[Any]]:
     """Infer an appropriate sector iterator matching the class of ``template``."""
     mod = type(template).__module__
+    if "sage_compendium.core" in mod:
+        from .core.n1.superpartition import superpartitions as sp_superpartitions
+
+        return lambda n, m: list(sp_superpartitions(n, m))
     if "superpoly" in mod:
         from superpoly.n1.superpartition import superpartitions as sp_superpartitions
 

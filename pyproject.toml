@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sage-compendium"
-version = "2.1.0"
-description = "Symmetric superpolynomials module and interactive compendium for SageMath 9-10+ (arXiv:1903.07777), with optional superpoly shared-machinery backend."
+version = "3.0.0"
+description = "Unified N=1 and N=2 symmetric superpolynomials library (arXiv:1903.07777, 1511.05002, 1801.02421): pure-Python + FLINT + optional C++20 core and modular SageMath 9-10+ algebra."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [
     { name = "Ludovic Alarie-Vézina" },
@@ -32,19 +32,28 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Mathematics",
     "Topic :: Scientific/Engineering :: Physics",
 ]
-dependencies = []
+dependencies = [
+    "sympy>=1.13",
+    "numpy>=2.0",
+    "python-flint>=0.8",
+]
 
 [project.optional-dependencies]
-superpoly = [
-    "superpoly>=0.1.0",
+native = [
+    "pybind11>=2.13",
 ]
 notebook = [
     "nbformat>=5.9",
 ]
+docs = [
+    "mkdocs>=1.6",
+    "mkdocs-material>=9.5",
+    "pymdown-extensions>=10.11",
+]
 dev = [
     "pytest>=8.0",
     "nbformat>=5.9",
-    "sympy>=1.13",
+    "pyyaml>=6.0",
     "ruff>=0.8",
     "mypy>=1.13",
 ]
@@ -53,6 +62,7 @@ dev = [
 packages = ["src/sage_compendium"]
 
 [tool.pytest.ini_options]
+pythonpath = ["src"]
 testpaths = ["tests"]
 markers = [
     "slow: exhaustive sector sweeps, full parity checks, and end-to-end notebook execution",

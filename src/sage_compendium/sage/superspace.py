@@ -25,7 +25,7 @@ import operator
 from functools import reduce
 from typing import Any, MutableMapping, Sequence
 
-from ..backend import HAS_SUPERPOLY, sage_expr_to_sympy, to_superpoly_spart
+from ..backend import HAS_CORE, sage_expr_to_sympy, to_core_spart
 
 
 def _has_module(name: str) -> bool:
@@ -118,20 +118,20 @@ class Superspace:
         if backend == "auto":
             if HAS_SAGE_SINGULAR:
                 return "singular"
-            if HAS_SUPERPOLY:
-                return "superpoly"
+            if HAS_CORE:
+                return "core"
             raise RuntimeError(
-                "Neither SageMath/Singular nor superpoly is available for Superspace."
+                "Neither SageMath/Singular nor sage_compendium.core is available for Superspace."
             )
         if backend == "singular":
             if not HAS_SAGE_SINGULAR:
                 raise ImportError("SageMath Singular interface is not available.")
             return "singular"
-        if backend == "superpoly":
-            if not HAS_SUPERPOLY:
-                raise ImportError("superpoly is not installed.")
-            return "superpoly"
-        raise ValueError(f"Unknown Superspace backend {backend!r}; expected 'auto', 'singular', or 'superpoly'.")
+        if backend in ("core", "superpoly"):
+            return backend
+        raise ValueError(
+            f"Unknown Superspace backend {backend!r}; expected 'auto', 'singular', 'core', or 'superpoly'."
+        )
 
     def _init_singular(self) -> None:
         from sage.groups.perm_gps.permgroup_named import SymmetricGroup
@@ -155,18 +155,21 @@ class Superspace:
     def _init_superpoly(self) -> None:
         from itertools import permutations as iter_perms
 
-        from superpoly.n1.superspace import SuperspacePoly
+        from ..core.n1.superspace import SuperspacePoly
 
-        self._base_ring = "superpoly.n1.SuperspacePoly"
+        self._base_ring = "sage_compendium.core.n1.SuperspacePoly"
         self._SN = [tuple(p) for p in iter_perms(range(self._N))]
         for k, name in enumerate(self._x_var):
             self._vars[name] = SuperspacePoly.x(self._N, k)
         for k, name in enumerate(self._theta_var):
             self._vars[name] = SuperspacePoly.theta(self._N, k)
 
+    def _is_core_backend(self) -> bool:
+        return self._backend in ("core", "superpoly")
+
     @property
     def backend(self) -> str:
-        """Active backend name: ``'singular'`` or ``'superpoly'``."""
+        """Active backend name: ``'singular'``, ``'core'``, or ``'superpoly'``."""
         return self._backend
 
     def __repr__(self) -> str:
@@ -232,7 +235,7 @@ class Superspace:
 
     def diff(self, expr: Any, var: Any, dtheta: Any = None) -> Any:
         """Differentiate ``expr`` with respect to even ``x_i`` or odd ``theta_i``."""
-        if self._backend == "superpoly":
+        if self._is_core_backend():
             for idx, name in enumerate(self._x_var):
                 if var == self._vars[name] or var == name:
                     return expr.diff_x(idx)
@@ -252,8 +255,8 @@ class Superspace:
     def theta_project(self, expr: Any) -> Any:
         """Return the coefficient of ``theta_0 * ... * theta_{m-1}``."""
         _, ferm_deg = self.get_sector(expr)
-        if self._backend == "superpoly":
-            from superpoly.n1.superspace import SuperspacePoly
+        if self._is_core_backend():
+            from ..core.n1.superspace import SuperspacePoly
 
             target_mask = (1 << ferm_deg) - 1
             projected = {
@@ -278,8 +281,8 @@ class Superspace:
             for j in range(fermionic_sector)
             for i in range(j)
         ]
-        if self._backend == "superpoly":
-            from superpoly.n1.superspace import SuperspacePoly
+        if self._is_core_backend():
+            from ..core.n1.superspace import SuperspacePoly
 
             return reduce(operator.mul, factors, SuperspacePoly.one(self._N))
         from sage.misc.misc_c import prod
@@ -288,7 +291,7 @@ class Superspace:
 
     def get_sector(self, expr: Any) -> tuple[int, int]:
         """Return the ``(bosonic_degree, fermionic_degree)`` sector of a homogeneous expression."""
-        if self._backend == "superpoly":
+        if self._is_core_backend():
             if expr.is_zero():
                 return (0, 0)
             mask, exps = next(iter(expr.terms.keys()))
@@ -331,9 +334,10 @@ class Superspace:
             comp = comp + [0] * (N - len(comp))
         elif len(comp) > N:
             raise ValueError(f"Composition length {len(comp)} exceeds N={N}.")
-        if self._backend == "superpoly":
+        if self._is_core_backend():
             import sympy as sp
-            from superpoly.n1.superspace import SuperspacePoly
+
+            from ..core.n1.superspace import SuperspacePoly
 
             return SuperspacePoly(N, {(0, tuple(int(c) for c in comp)): sp.Integer(1)})
 
@@ -344,7 +348,7 @@ class Superspace:
 
     def is_symmetric(self, expr: Any) -> bool:
         """Return ``True`` iff ``expr`` is invariant under diagonal permutations ``S_N``."""
-        if self._backend == "superpoly":
+        if self._is_core_backend():
             return expr.is_symmetric()
 
         from sage.interfaces.singular import singular
@@ -383,7 +387,7 @@ class Superspace:
 
     def apply_permutation(self, expr: Any, permutation: Any) -> Any:
         """Apply a diagonal permutation of ``(x_i, theta_i)`` to ``expr``."""
-        if self._backend == "superpoly":
+        if self._is_core_backend():
             if callable(permutation):
                 perm_tuple = tuple(int(k) for k in permutation(list(range(self._N))))
             else:
@@ -401,8 +405,8 @@ class Superspace:
 
     def symmetrize(self, expr: Any, condition=None, normalize=None) -> Any:
         """Symmetrize ``expr`` over the diagonal action of ``S_N``."""
-        if self._backend == "superpoly":
-            from superpoly.n1.superspace import SuperspacePoly
+        if self._is_core_backend():
+            from ..core.n1.superspace import SuperspacePoly
 
             acc = SuperspacePoly.zero(self._N)
             for perm in self._SN:
@@ -442,7 +446,7 @@ class Superspace:
 
     def var_to_monomials(self, expr: Any, check_sym: bool = True) -> dict[Any, Any]:
         """Extract ``{spart: coeff}`` from a diagonally symmetric superpolynomial."""
-        if self._backend == "superpoly":
+        if self._is_core_backend():
             return expr.to_monomial_dict(check_sym=check_sym)
 
         from sage.interfaces.singular import singular
@@ -469,10 +473,10 @@ class Superspace:
 
     def monomial(self, spart: Any) -> Any:
         """Expand the monomial symmetric superpolynomial ``m_spart`` in explicit variables."""
-        if self._backend == "superpoly":
-            from superpoly.n1.superspace import monomial_poly
+        if self._is_core_backend():
+            from ..core.n1.superspace import monomial_poly
 
-            return monomial_poly(to_superpoly_spart(spart), self._N)
+            return monomial_poly(to_core_spart(spart), self._N)
 
         from sage.interfaces.singular import singular
 
@@ -529,8 +533,8 @@ class Superspace:
 
     def Djack(self, expr: Any, alpha: Any = None) -> Any:
         """Apply the bosonic Calogero-Sutherland eigenoperator ``D_Jack``."""
-        if self._backend == "superpoly":
-            from superpoly.n1 import ALPHA, d_jack_operator
+        if self._is_core_backend():
+            from ..core.n1 import ALPHA, d_jack_operator
 
             a = ALPHA if alpha is None else sage_expr_to_sympy(alpha)
             return d_jack_operator(expr, a)
@@ -560,8 +564,8 @@ class Superspace:
 
     def DeltaJack(self, expr: Any, alpha: Any = None) -> Any:
         """Apply the fermionic Calogero-Sutherland eigenoperator ``Delta_Jack``."""
-        if self._backend == "superpoly":
-            from superpoly.n1 import ALPHA, delta_jack_operator
+        if self._is_core_backend():
+            from ..core.n1 import ALPHA, delta_jack_operator
 
             a = ALPHA if alpha is None else sage_expr_to_sympy(alpha)
             return delta_jack_operator(expr, a)
@@ -588,8 +592,8 @@ class Superspace:
 
     def T_i(self, expr: Any, i: int, t: Any = None) -> Any:
         """Apply the Hecke / Demazure-Lusztig generator ``T_i`` (0-indexed ``0 <= i < N-1``)."""
-        if self._backend == "superpoly":
-            from superpoly.n1 import T as T_SYM
+        if self._is_core_backend():
+            from ..core.n1 import T as T_SYM
 
             t_val = T_SYM if t is None else sage_expr_to_sympy(t)
             X = self.x_vars()
