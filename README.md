@@ -1,4 +1,4 @@
-# Symmetric Superpolynomials Module for SageMath (`SageCompendium` v2.0)
+# Symmetric Superpolynomials Module for SageMath (`SageCompendium` v2.1)
 
 Companion SageMath 9–10+ package, pure-Python bridge, and interactive notebooks for:
 
@@ -58,6 +58,10 @@ Open `SuperpolyCompendium.ipynb` in Jupyter to explore every section of `arXiv:1
 
 ---
 
-## Documentation
+## Documentation & AI-Agent Infrastructure
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the module map, shared-machinery integration with `superpoly`, and a complete changelog of mathematical bugs fixed from `master` and `origin/pieri`.
+- [`AGENTS.md`](AGENTS.md) (`CLAUDE.md` symlink) & [`.agents/skills/`](.agents/skills/) — Ground rules, sign traps, dual-path verification protocol, and reusable agent workflows.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Modular `sage/` layout, shared-machinery integration, and bug-fix audit.
+- [`docs/NOTATION_ROSETTA.md`](docs/NOTATION_ROSETTA.md) — Unified sign & notation dictionary across papers and code.
+- [`docs/CONJECTURES.yaml`](docs/CONJECTURES.yaml) — Machine-readable catalog of open problems (`arXiv:1903.07777`, `1511.05002`, `1801.02421`).
+- [`docs/LITERATURE_MAP.md`](docs/LITERATURE_MAP.md) — Paper-and-equation to code cross-reference index.

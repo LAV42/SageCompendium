@@ -2,6 +2,11 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
 .ipynb_checkpoints/
 dist/
 build/
+src/sage_compendium/core/_native*.so
+src/sage_compendium/core/_native*.pyd

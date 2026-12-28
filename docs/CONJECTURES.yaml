@@ -1,0 +1,134 @@
+# Machine-Readable Catalog of Open Problems & Conjectures
+# Primary sources: arXiv:1903.07777 (N=1 Compendium), arXiv:1511.05002 & arXiv:1801.02421 (N=2)
+
+schema_version: 1
+updated: "2026-12-28"
+
+conjectures:
+  - id: OP-1
+    sector: N=1
+    title: Macdonald Positivity Conjecture in Superspace
+    paper_ref: ["arXiv:1112.5188", "arXiv:1903.07777"]
+    statement_latex: >-
+      When expanded in the appropriate super-Schur basis, the (q,t)-Kostka
+      superpolynomials K_{\Omega,\Lambda}(q,t) (and \bar{K}_{\Omega,\Lambda}(q,t))
+      lie in \mathbb{N}[q,t].
+    status: open
+    known_progress: >-
+      Partial geometric progress via double Macdonald superpolynomials
+      (arXiv:1211.3186) and framed perverse coherent sheaves / blow-up BPS states
+      (arXiv:2506.01415).
+    entry_point: "Sym.Macdonald() -> integral form J^{(q,t)}_Lambda -> expand in Schur/SchurBar"
+
+  - id: OP-2
+    sector: N=1
+    title: Representation-Theoretic Model for Super-(q,t)-Kostka Polynomials
+    paper_ref: ["arXiv:1903.07777"]
+    statement_latex: >-
+      Construct a superspace analogue of Haiman's Hilb^n(\mathbb{C}^2) / Garsia-Haiman
+      bigraded S_n-modules whose Frobenius series equals the modified Macdonald
+      superpolynomials \tilde{H}_\Lambda(x;\theta;q,t).
+    status: open
+    known_progress: >-
+      Hilbert series of superspace coinvariants proved in arXiv:2301.09763;
+      blow-up sheaf interpretation explored in arXiv:2506.01415.
+    entry_point: "Sym.Macdonald().specialize(N)"
+
+  - id: OP-3
+    sector: N=1
+    title: Integrality and Positivity of Jack Superpolynomial Integral Form
+    paper_ref: ["arXiv:1104.3260", "arXiv:1903.07777"]
+    statement_latex: >-
+      For every superpartition \Lambda, the integral form
+      J^{(\alpha)}_\Lambda = v_\Lambda(\alpha) P^{(\alpha)}_\Lambda
+      expands in the monomial basis with coefficients in \mathbb{N}[\alpha]
+      (up to the canonical fermionic sign convention).
+    status: open
+    known_progress: "Verified computationally across low-degree sectors; general combinatorial proof open."
+    entry_point: "v_Lambda(alpha) * m(Sym.Jack()[Lambda])"
+
+  - id: OP-4
+    sector: N=1
+    title: Combinatorial Macdonald Superpolynomial Pieri Rules
+    paper_ref: ["arXiv:1903.07777", "arXiv:2605.16773"]
+    statement_latex: >-
+      Derive closed-form combinatorial Pieri coefficients for multiplying
+      P^{(q,t)}_\Lambda by elementary/homogeneous superfunctions
+      e_r, \tilde{e}_r, g^{(q,t)}_r, \tilde{g}^{(q,t)}_r.
+    status: major_progress
+    known_progress: >-
+      Kanno-Ohkawa-Shiraishi (arXiv:2605.16773) derived super-Macdonald Pieri
+      rules from supercharges of shifted quantum toroidal U_{q,t}(\hat{\hat{gl}}_{1|1});
+      a direct elementary combinatorial proof in Laval notation remains attractive.
+    entry_point: "Sym.Macdonald() products with Elementary() and Gqt()"
+
+  - id: OP-5
+    sector: N=1
+    title: Second Macdonald Duality Conjecture
+    paper_ref: ["arXiv:1112.5188", "arXiv:1903.07777"]
+    statement_latex: >-
+      \hat{\rho}_{q,t}(P^{(q,t)}_\Lambda) = \pm t^{|(\Lambda')^a|} Q^{(t,q)}_{\Lambda'}.
+    status: partial
+    known_progress: "Bisymmetric case proved in Concha-Lapointe (arXiv:2307.02385); full superspace case open."
+    entry_point: "Sym.Macdonald()[Lambda].rho_qt()"
+
+  - id: OP-6
+    sector: N=1
+    title: Evaluation Symmetry Conjecture
+    paper_ref: ["arXiv:1202.3922", "arXiv:1903.07777"]
+    statement_latex: >-
+      \tilde{P}^{(q,t)}_\Lambda(u_\Omega) = \tilde{P}^{(q,t)}_\Omega(u_\Lambda)
+      at spectral specialization points u_\Lambda.
+    status: partial
+    known_progress: "Bisymmetric case proved in arXiv:2307.02385."
+    entry_point: "Sym.Macdonald().specialize(N)"
+
+  - id: OP-7
+    sector: N=1
+    title: Combinatorial Super-Littlewood-Richardson Rule
+    paper_ref: ["arXiv:1408.2807", "arXiv:1802.01705", "arXiv:1903.07777"]
+    statement_latex: >-
+      Find a combinatorial rule for the structure constants c^\Gamma_{\Lambda\Omega}
+      in s_\Lambda s_\Omega = \sum_\Gamma c^\Gamma_{\Lambda\Omega} s_\Gamma
+      (and likewise for \bar{s}, s^*, \bar{s}^*).
+    status: open
+    known_progress: >-
+      All 16 Pieri rules and Bernstein vertex operator recursions (arXiv:1802.01705)
+      are known; a general tableau rule remains open.
+    entry_point: "sage_compendium.pieri & Sym.Schur() products"
+
+  - id: OP-8
+    sector: N=1
+    title: Admissible Jack Superpolynomials and Clustering Properties
+    paper_ref: ["arXiv:1109.2832", "arXiv:1606.04187", "arXiv:1903.07777"]
+    statement_latex: >-
+      Characterize all admissible superpartitions for negative rational
+      \alpha = -(k+1)/(r-1) and prove their vanishing/clustering conditions.
+    status: open
+    known_progress: "Proven in specific minimal-model families; full classification open."
+    entry_point: "Sym.Jack()[Lambda].subs_coeff({alpha: ...}).expand(ss)"
+
+  - id: N2-OP-1
+    sector: N=2
+    title: N=2 Macdonald Superpolynomials
+    paper_ref: ["arXiv:1511.05002", "arXiv:1801.02421", "arXiv:2407.00901"]
+    statement_latex: >-
+      Construct a (q,t)-deformation of the N=2 Jack superpolynomials P^{(\alpha)}_\Lambda
+      of arXiv:1801.02421 across all 6 S_3 ordering modes.
+    status: open
+    known_progress: >-
+      Quantum deformation of the N=2 superconformal algebra constructed in
+      Awata-Harada-Kanno-Shiraishi (arXiv:2407.00901).
+    entry_point: "N=2 superpolynomials & Cherednik/q-difference deformations"
+
+  - id: N2-OP-2
+    sector: N=2
+    title: N=2 Evaluation Formula, Integral Form, and S_3 Intertwiners
+    paper_ref: ["arXiv:1801.02421"]
+    statement_latex: >-
+      Prove the closed N=2 Jack evaluation formula, integrality/positivity of
+      down-hook integral forms, and explicit intertwining relations among the
+      6 S_3 ordering modes.
+    status: open
+    known_progress: "Explicit Jack tables and sCMS eigenoperators established in arXiv:1801.02421."
+    entry_point: "N=2 Jack superpolynomials across mode in S_3"

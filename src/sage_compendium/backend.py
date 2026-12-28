@@ -322,6 +322,7 @@ class SuperpolyBackend:
 
         from superpoly.n1 import superpartitions as sp_superpartitions
         from superpoly.n1.algebra import _basis_to_m_dict
+
         from .pieri import build_pieri_sector_transitions
 
         kind_map = {

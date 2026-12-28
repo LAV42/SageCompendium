@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sage-compendium"
-version = "2.0.0"
+version = "2.1.0"
 description = "Symmetric superpolynomials module and interactive compendium for SageMath 9-10+ (arXiv:1903.07777), with optional superpoly shared-machinery backend."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -44,7 +44,9 @@ notebook = [
 dev = [
     "pytest>=8.0",
     "nbformat>=5.9",
-    "superpoly>=0.1.0",
+    "sympy>=1.13",
+    "ruff>=0.8",
+    "mypy>=1.13",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -52,3 +54,21 @@ packages = ["src/sage_compendium"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "slow: exhaustive sector sweeps, full parity checks, and end-to-end notebook execution",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501", "E731", "E741"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = false
+check_untyped_defs = false

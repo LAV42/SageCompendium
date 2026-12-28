@@ -12,28 +12,28 @@ from __future__ import annotations
 import importlib.util
 from typing import Any
 
-from . import backend, cache, pieri
+from . import backend, cache, pieri, sage
 from .backend import HAS_SUPERPOLY, SuperpolyBackend, get_backend, superpoly_available, use_superpoly_backend
 from .cache import SuperCache
-from .superspace import Superspace, superspace
+from .sage.superspace import Superspace, superspace
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 HAS_SAGE: bool = importlib.util.find_spec("sage") is not None
 
 _SAGE_EXPORTS = {
-    "BosonicPartition": ".superpartition",
-    "BosonicPartitions": ".superpartition",
-    "FermionicPartition": ".superpartition",
-    "FermionicPartitions": ".superpartition",
-    "Superpartition": ".superpartition",
-    "Superpartitions": ".superpartition",
-    "_Superpartitions": ".superpartition",
-    "SymSuperfunctionsAlgebra": ".algebra",
-    "unique_permutations": ".algebra",
-    "unique_perm_list_elements": ".algebra",
-    "part_scalar_jack": ".algebra",
-    "normalize_coefficients": ".algebra",
+    "BosonicPartition": ".sage.superpartition",
+    "BosonicPartitions": ".sage.superpartition",
+    "FermionicPartition": ".sage.superpartition",
+    "FermionicPartitions": ".sage.superpartition",
+    "Superpartition": ".sage.superpartition",
+    "Superpartitions": ".sage.superpartition",
+    "_Superpartitions": ".sage.superpartition",
+    "SymSuperfunctionsAlgebra": ".sage.algebra",
+    "unique_permutations": ".sage.bases_common",
+    "unique_perm_list_elements": ".sage.bases_common",
+    "part_scalar_jack": ".sage.bases_common",
+    "normalize_coefficients": ".sage.bases_common",
 }
 
 
@@ -97,6 +97,7 @@ __all__ = [
     "cache",
     "get_backend",
     "pieri",
+    "sage",
     "super_init",
     "superpoly_available",
     "superspace",
