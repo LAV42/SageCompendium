@@ -28,7 +28,7 @@ from .cache import SuperCache
 from .core import HAS_NATIVE
 from .sage.superspace import Superspace, superspace
 
-__version__ = "3.0.0"
+__version__ = "3.0.1"
 
 HAS_SAGE: bool = importlib.util.find_spec("sage") is not None
 

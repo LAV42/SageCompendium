@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sage-compendium"
-version = "3.0.0"
+version = "3.0.1"
 description = "Unified N=1 and N=2 symmetric superpolynomials library (arXiv:1903.07777, 1511.05002, 1801.02421): pure-Python + FLINT + optional C++20 core and modular SageMath 9-10+ algebra."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -37,6 +37,12 @@ dependencies = [
     "numpy>=2.0",
     "python-flint>=0.8",
 ]
+
+[project.urls]
+Homepage = "https://github.com/LAV42/SageCompendium"
+Documentation = "https://lav42.github.io/SageCompendium/"
+Repository = "https://github.com/LAV42/SageCompendium"
+Issues = "https://github.com/LAV42/SageCompendium/issues"
 
 [project.optional-dependencies]
 native = [

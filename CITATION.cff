@@ -2,10 +2,21 @@ cff-version: 1.2.0
 title: "SageCompendium: Unified N=1 and N=2 Symmetric Superpolynomials Library"
 message: "If you use SageCompendium in academic work, please cite the companion compendium paper and this software release."
 type: software
-version: "3.0.0"
+version: "3.0.1"
 date-released: "2026-12-28"
 license: MIT
 repository-code: "https://github.com/LAV42/SageCompendium"
+url: "https://lav42.github.io/SageCompendium/"
+abstract: >-
+  Unified pure-Python + FLINT + optional C++20 computational library and modular
+  SageMath 9-10+ package for N=1 and N=2 symmetric superpolynomials in superspace.
+  Implements superpartitions, classical bases, FLINT-accelerated Jack and Macdonald
+  superpolynomials, all four super-Schur bases via Direct Pieri rules and
+  Super-Bernstein vertex operators, Cherednik/Dunkl/Hecke non-symmetric
+  symmetrization, explicit superspace Calogero-Moser-Sutherland (sCMS) operators,
+  and published N=2 superpolynomials across all 6 S_3 ordering modes with 16/16
+  bit-for-bit Maple table parity (arXiv:1903.07777, arXiv:1802.01705,
+  arXiv:1511.05002, arXiv:1801.02421).
 authors:
   - family-names: "Alarie-Vézina"
     given-names: "Ludovic"
@@ -29,6 +40,7 @@ keywords:
   - superspace
   - sagemath
   - calogero-sutherland
+  - algebraic-combinatorics
 preferred-citation:
   type: article
   title: "Symmetric functions in superspace: a compendium of results and open problems (including a SageMath worksheet)"
@@ -74,3 +86,16 @@ references:
     identifiers:
       - type: other
         value: "arXiv:1801.02421"
+  - type: article
+    title: "Bernstein operators for super-Schur functions"
+    authors:
+      - family-names: "Alarie-Vézina"
+        given-names: "Ludovic"
+      - family-names: "Lapointe"
+        given-names: "Luc"
+      - family-names: "Mathieu"
+        given-names: "Pierre"
+    year: 2018
+    identifiers:
+      - type: other
+        value: "arXiv:1802.01705"
