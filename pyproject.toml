@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sage-compendium"
+version = "2.0.0"
+description = "Symmetric superpolynomials module and interactive compendium for SageMath 9-10+ (arXiv:1903.07777), with optional superpoly shared-machinery backend."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Ludovic Alarie-Vézina" },
+    { name = "Olivier Blondeau-Fournier" },
+    { name = "Patrick Desrosiers" },
+    { name = "Luc Lapointe" },
+    { name = "Pierre Mathieu" },
+]
+keywords = [
+    "sagemath",
+    "symmetric-functions",
+    "superspace",
+    "jack-polynomials",
+    "macdonald-polynomials",
+    "superpartitions",
+    "combinatorics",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = []
+
+[project.optional-dependencies]
+superpoly = [
+    "superpoly>=0.1.0",
+]
+notebook = [
+    "nbformat>=5.9",
+]
+dev = [
+    "pytest>=8.0",
+    "nbformat>=5.9",
+    "superpoly>=0.1.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sage_compendium"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

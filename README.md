@@ -1,38 +1,63 @@
-# Symmetric Superpolynomials module for SAGE
-Superpartitions, superpolynomial ring and superspace with SAGE.
+# Symmetric Superpolynomials Module for SageMath (`SageCompendium` v2.0)
 
-This is intended to be used with the Compendium of results on superpolynomials which will be publish in the next few months.
+Companion SageMath 9–10+ package, pure-Python bridge, and interactive notebooks for:
 
-## Instructions
-### Requirements
-- Sage 8.1+
+> **L. Alarie-Vézina, O. Blondeau-Fournier, P. Desrosiers, L. Lapointe, and P. Mathieu**,
+> *Symmetric functions in superspace: a compendium of results and open problems (including a SageMath worksheet)*,
+> [arXiv:1903.07777](https://arxiv.org/abs/1903.07777) (2019).
 
-### Installing Sage
-Please follow the instructions found at 
-http://doc.sagemath.org/html/en/installation/index.html
+---
 
-If you are familiar with bittorent, this download option is recommended. We also recommend to use the binaries.
+## Highlights of v2.0 Modernisation
 
-### Installing the module
-If you are familiar with git, simply clone this repository:
+Originally written for SageMath 8.1 (Python 2.7), `SageCompendium` has been refactored into a standard, modular Python 3 / SageMath 9–10+ package (`src/sage_compendium/` + `pyproject.toml`) while keeping full backwards compatibility with legacy `load('all.py')` workflows and preserving the entire upstream git history:
 
-`git clone https://github.com/LAV42/SageCompendium.git`
+1. **Standard Package Layout (`src/sage_compendium/`)**:
+   - `superpartition.py`: `BosonicPartition`, `FermionicPartition`, `Superpartition`, `Superpartitions` (proper `__hash__`/`_richcmp_`, fixed `op_NE` on `BosonicPartition`, fixed empty `conjugate()`, Python 3 `chr` diagrams, `dict_keys`-safe `sort_by_dominance`, integer `// 2`).
+   - `pieri.py`: Pure-Python, bug-fixed Pieri rules (`is_RMI`, `is_CMI`, `is_RMII`, `is_CMII`, row/column multiplications, and direct `p <-> s`, `h <-> s*`, `e <-> sbar`, `p <-> sbar*` transition matrices ported from `origin/pieri` without the `sbar` triangularity bug of commit `9062893`).
+   - `backend.py`: **Shared-machinery adapter** connecting `SageCompendium` to [`superpoly`](../superpoly/). When `superpoly` is installed, heavy sector computations (C++20 native monomial products, FLINT-accelerated Jack/Macdonald expansions, FLINT Pieri super-Schurs, and pure-Python superspace operators) are delegated automatically and coerced directly into Sage's `QQ['q', 't', 'alpha'].fraction_field()` without touching `SR`. Falls back cleanly to pure SageMath if `superpoly` is absent.
+   - `cache.py`: Portable, versioned JSON / gzipped-JSON cache (`SuperCache`) replacing fragile Python 2 `.sobj` pickles, with graceful read-only fallback for legacy `.sobj` files.
+   - `algebra.py`: Modernized `SymSuperfunctionsAlgebra` eliminating all `BR(SR(...))` symbolic-ring round-trips, fixing the monomial product bosonic summand-pair multiplicity bug, fixing `morph_Schur_to_SchurBarStar`, fixing `Gqt`/`rho_qt` generator unpacking, and using exact `QQ(t)` limits in `_schur_qt_limit`.
+   - `superspace.py`: Modernized `Superspace` (alias `superspace`) with **zero `globals()` pollution** (variables stored on `self` + opt-in `inject_variables(namespace)`), canonical `apply_permutation` (alias `apply_permuation`), and dual Singular / `superpoly` backends.
+   - Thin root shims (`all.py`, `__init__.py`, `superpartition.py`, `superspace.py`, `sym_superfunct.py`) preserve backwards compatibility with legacy `load('all.py')` and existing Sage scripts.
+2. **Modernised Notebooks**:
+   - `SageCompendium.ipynb`: Full 338-cell SageMath companion worksheet updated to modern `SageMath` / Python 3 metadata and syntax (`list(range(...))`, `list(.keys())[0]`, `list(.values())`, integer `// 2`, raw LaTeX strings, explicit `x_vars()`/`theta_vars()` unpacking).
+   - `SuperpolyCompendium.ipynb`: Runnable pure-Python companion notebook mirroring all 7 sections of `arXiv:1903.07777` (Superpartitions, Superspace, Classical Bases, Jack, Macdonald, Double Macdonald, Super-Schurs & Pieri) using `superpoly` + `sage_compendium` with zero Sage/Singular dependencies.
 
-If you are not click the green "Clone or download" button on the top right of the files list and click Download ZIP. 
-Then extract the zip files in a directory of your choice. 
+---
 
-Once this is done, open up the terminal and type
+## Quick Start
 
-`sage -n jupyter`
+### Option A: Inside SageMath 9.x / 10.x (Legacy or Editable Install)
+```bash
+cd packages/SageCompendium
+sage
+```
+Inside Sage:
+```python
+load('all.py')
+super_init()
 
-this should open a Jupyter session in your browser. From there, you should see a file manager.
-Navigate to the directory where you extacted the zip file (or cloned the repository).
+# Example: Jack superpolynomials and fast Pieri super-Schurs
+J = Sym.Jack()
+s = Sym.Schur()
+m(J[[2], [1]])
+p(s[[2, 0], [1]])
+```
+Or install into Sage's Python environment:
+```bash
+sage -pip install -e .
+```
 
-Click on SageCompendium.ipynb
+### Option B: Pure Python (No SageMath / Singular Required)
+Install with `superpoly` (or run from the workspace `uv` environment):
+```bash
+uv run pytest -v packages/SageCompendium/tests/test_sage_compendium.py
+```
+Open `SuperpolyCompendium.ipynb` in Jupyter to explore every section of `arXiv:1903.07777` interactively in pure Python.
 
-The jupyter notebook should get you started. To execute a cell, depending on the platform, use Shift+Enter, Ctrl+Enter or click the black play button in the tool bar. 
+---
 
-### Using from the terminal
-Within the terminal, navigate where you extracted SageCompendium. From there type `sage` to start a sage session. To load the module you can simply do the following
+## Documentation
 
-`load('all.py')`
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the module map, shared-machinery integration with `superpoly`, and a complete changelog of mathematical bugs fixed from `master` and `origin/pieri`.
